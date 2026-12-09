@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nén & chuyển đổi ảnh</title>
+<meta name="claude:search" content="Công cụ nén và chuyển đổi ảnh chạy ngay trong trình duyệt. Kéo thả hoặc dán nhiều ảnh, nén nhẹ giữ nguyên độ nét, đổi giữa JPG, PNG, WebP và tải về từng ảnh hoặc cả ZIP. Giống các trang image compressor, image converter, TinyPNG, Squoosh.">
+<style>
+:root{--bg:#eef2f4;--card:#fff;--ink:#14232b;--mute:#5d6f78;--line:#d3dde2;--acc:#0f6e8c;--acc-ink:#fff;--ok:#1b7f4b;--err:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10191e;--card:#18252b;--ink:#e6eef2;--mute:#93a6af;--line:#2c3e47;--acc:#4fb3d3;--acc-ink:#07222c;--ok:#5fcf96;--err:#ff8f86;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10191e;--card:#18252b;--ink:#e6eef2;--mute:#93a6af;--line:#2c3e47;--acc:#4fb3d3;--acc-ink:#07222c;--ok:#5fcf96;--err:#ff8f86;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 20px}
+#drop{border:2px dashed var(--line);background:var(--card);border-radius:14px;padding:36px 16px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+#drop.over,#drop:focus-visible{border-color:var(--acc);outline:none;background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+#drop b{font-size:1.1rem}
+#drop span{display:block;color:var(--mute);font-size:.9rem;margin-top:4px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}
+.bar label{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:.95rem}
+select,input[type=color]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+input[type=color]{padding:2px;width:40px;height:34px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer}
+button.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sp{flex:1}
+.note{font-size:.85rem;color:var(--mute);margin:0 0 12px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+li img{width:56px;height:56px;object-fit:cover;border-radius:6px;background:var(--line)}
+.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m{font-size:.85rem;color:var(--mute)}
+.m .ok{color:var(--ok);font-weight:600}
+.m .er{color:var(--err)}
+@media (max-width:520px){li{grid-template-columns:48px 1fr}li button{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Nén & chuyển đổi ảnh</h1>
+  <p class="sub">Xử lý ngay trong trình duyệt, ảnh không bị tải lên đâu cả.</p>
+
+  <div id="drop" tabindex="0" role="button" aria-label="Chọn ảnh">
+    <b>Kéo thả ảnh vào đây, bấm để chọn, hoặc dán bằng Ctrl+V</b>
+    <span>Chọn được nhiều ảnh cùng lúc</span>
+  </div>
+  <input id="file" type="file" accept="image/*" multiple hidden>
+
+  <div class="bar">
+    <label>Định dạng xuất
+      <select id="fmt">
+        <option value="keep">Giữ nguyên (chỉ nén)</option>
+        <option value="image/jpeg">JPG</option>
+        <option value="image/png">PNG</option>
+        <option value="image/webp">WebP</option>
+        <option value="webp-lossless">WebP lossless (giữ nguyên 100% điểm ảnh)</option>
+      </select>
+    </label>
+    <label id="bgWrap" hidden>Màu nền thay phần trong suốt <input id="bg" type="color" value="#ffffff"></label>
+    <span class="sp"></span>
+    <button id="zip" class="pri" disabled>Tải tất cả (ZIP)</button>
+    <button id="clear" disabled>Xóa hết</button>
+  </div>
+  <p class="note">Với JPG/WebP, công cụ tự tìm mức nén thấp nhất mà ảnh vẫn không thể phân biệt bằng mắt với bản gốc (PSNR ≥ 41 dB). PNG chỉ nén lossless nên giảm rất ít; muốn nhỏ hơn mà vẫn giữ nguyên điểm ảnh, hãy chọn WebP lossless. Metadata EXIF được bỏ, và nếu file sau nén không nhỏ hơn bản gốc thì ảnh gốc được giữ lại.</p>
+
+  <p class="note" id="status" role="status"></p>
+  <ul id="list"></ul>
+</main>
+
+<script>
+const TARGET_PSNR = 41; // ≥ ~40 dB: mắt thường không phân biệt được với ảnh gốc
+const toBlob = (cv, type, q) => new Promise(r => cv.toBlob(r, type, q));
+
+function psnr(a, b){
+  let s = 0; const x = a.data, y = b.data;
+  for (let i = 0; i < x.length; i += 4) for (let k = 0; k < 3; k++){ const d = x[i+k] - y[i+k]; s += d * d; }
+  const mse = s / (x.length / 4 * 3);
+  return mse === 0 ? 99 : 10 * Math.log10(65025 / mse);
+}
+async function pixels(blob, w, h){
+  const bmp = await createImageBitmap(blob);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(bmp, 0, 0); bmp.close();
+  return ctx.getImageData(0, 0, w, h);
+}
+// Tìm mức chất lượng THẤP NHẤT mà ảnh vẫn đạt TARGET_PSNR so với ảnh gốc
+async function smartEncode(cv, type){
+  const w = cv.width, h = cv.height;
+  const ref = cv.getContext('2d').getImageData(0, 0, w, h);
+  let lo = 0.5, hi = 0.95, best = await toBlob(cv, type, hi);
+  for (let i = 0; i < 5; i++){
+    const mid = (lo + hi) / 2, b = await toBlob(cv, type, mid);
+    if (psnr(ref, await pixels(b, w, h)) >= TARGET_PSNR){ best = b; hi = mid; } else lo = mid;
+  }
+  return best;
+}
+const EXT = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+const $ = id => document.getElementById(id);
+const items = [];
+
+const fmtSize = b => b < 1024 ? b + ' B' : b < 1048576 ? (b/1024).toFixed(1) + ' KB' : (b/1048576).toFixed(2) + ' MB';
+const baseName = n => n.replace(/\.[^.]+$/, '') || 'anh';
+
+// ---- Giải mã ảnh ----
+async function decode(file){
+  try { return await createImageBitmap(file); }
+  catch {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      return { width: img.naturalWidth || 1024, height: img.naturalHeight || 1024, _img: img, close(){} };
+    } finally { setTimeout(() => URL.revokeObjectURL(url), 5000); }
+  }
+}
+
+// ---- Nén / chuyển đổi 1 ảnh ----
+async function processItem(it){
+  it.error = null;
+  try {
+    const mode = $('fmt').value;
+    let type = mode, lossless = false;
+    if (mode === 'webp-lossless'){ type = 'image/webp'; lossless = true; }
+    if (mode === 'keep') type = EXT[it.file.type] ? it.file.type : 'image/png';
+
+    const bmp = await decode(it.file);
+    const cv = document.createElement('canvas');
+    cv.width = bmp.width; cv.height = bmp.height;
+    const ctx = cv.getContext('2d');
+    if (type === 'image/jpeg'){ ctx.fillStyle = $('bg').value; ctx.fillRect(0, 0, cv.width, cv.height); }
+    ctx.drawImage(bmp._img || bmp, 0, 0, cv.width, cv.height);
+    bmp.close();
+
+    let blob;
+    if (type === 'image/png') blob = await toBlob(cv, type);
+    else if (lossless) blob = await toBlob(cv, type, 1);
+    else blob = await smartEncode(cv, type);
+    if (!blob || blob.type !== type) throw new Error('Trình duyệt không hỗ trợ xuất định dạng này');
+
+    if (mode === 'keep' && blob.size >= it.file.size){
+      it.out = it.file; it.name = it.file.name; it.kept = true;
+    } else {
+      it.out = blob; it.name = baseName(it.file.name) + '.' + EXT[type]; it.kept = false;
+    }
+  } catch (e) {
+    it.out = null; it.error = e.message || 'Không đọc được ảnh (ví dụ HEIC cần Safari)';
+  }
+}
+
+async function runAll(){
+  for (const it of items){ it.busy = true; render(); await processItem(it); it.busy = false; render(); }
+}
+
+// ---- Giao diện ----
+function render(){
+  const ul = $('list'); ul.textContent = '';
+  items.forEach((it, i) => {
+    const li = document.createElement('li');
+    const img = document.createElement('img');
+    img.alt = ''; img.src = it.thumb;
+    const box = document.createElement('div');
+    const n = document.createElement('div'); n.className = 'n'; n.textContent = it.out ? it.name : it.file.name;
+    const m = document.createElement('div'); m.className = 'm';
+    if (it.busy) m.textContent = 'Đang xử lý…';
+    else if (it.error){ m.className = 'm er'; m.textContent = it.error; }
+    else if (it.out){
+      const diff = Math.round((1 - it.out.size / it.file.size) * 100);
+      m.append(fmtSize(it.file.size) + ' → ' + fmtSize(it.out.size) + ' ');
+      const s = document.createElement('span');
+      if (it.kept){ s.textContent = '(đã tối ưu, giữ ảnh gốc)'; }
+      else { s.className = diff > 0 ? 'ok' : ''; s.textContent = diff > 0 ? '−' + diff + '%' : '+' + Math.abs(diff) + '%'; }
+      m.append(s);
+    }
+    box.append(n, m);
+    const b = document.createElement('button');
+    b.textContent = 'Tải về'; b.disabled = !it.out || !canSave();
+    b.onclick = () => download(it.out, it.name);
+    li.append(img, box, b); ul.append(li);
+  });
+  const ready = items.some(x => x.out);
+  $('zip').disabled = !ready || !canSave(); $('clear').disabled = !items.length;
+}
+
+// Trên trang đã đăng (artifact) phải lưu qua capability "downloads"; mở file cục bộ thì dùng thẻ <a>.
+let dl = null;
+const hosted = !!(window.claude && window.claude.use);
+const canSave = () => !hosted || !!dl;
+if (hosted) claude.use('downloads').then(d => { dl = d; render(); }).catch(() => {});
+
+async function download(blob, name){
+  const st = $('status'); st.textContent = '';
+  if (hosted){
+    if (!dl) return;
+    try { await dl.save({ filename: name, data: blob }); }
+    catch (e) { if (!e || e.code !== 'declined') st.textContent = 'Không lưu được file. Hãy thử lại hoặc mở trang trong trình duyệt.'; }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function addFiles(files){
+  const imgs = [...files].filter(f => f.type.startsWith('image/') || /\.(heic|heif|avif)$/i.test(f.name));
+  imgs.forEach(f => items.push({ file: f, thumb: URL.createObjectURL(f) }));
+  if (imgs.length) runAll();
+}
+
+// ---- ZIP (không nén, tự viết, không cần thư viện) ----
+const CRC = (() => { const t = []; for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = ~0; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
+
+async function makeZip(files){
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  for (const f of files){
+    const data = new Uint8Array(await f.blob.arrayBuffer());
+    const name = enc.encode(f.name), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+    h.setUint16(12, 0x21, true); h.setUint32(14, crc, true);
+    h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+    parts.push(h.buffer, name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint16(14, 0x21, true); c.setUint32(16, crc, true);
+    c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true);
+    c.setUint32(42, offset, true);
+    central.push(c.buffer, name);
+    offset += 30 + name.length + data.length;
+  }
+  const size = central.reduce((s, p) => s + p.byteLength, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, size, true); e.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, e.buffer], { type: 'application/zip' });
+}
+
+$('zip').onclick = async () => {
+  const used = new Set(), files = [];
+  for (const it of items){
+    if (!it.out) continue;
+    let name = it.name, k = 1;
+    while (used.has(name)) name = baseName(it.name) + '-' + (k++) + '.' + it.name.split('.').pop();
+    used.add(name); files.push({ name, blob: it.out });
+  }
+  download(await makeZip(files), 'anh-da-xu-ly.zip');
+};
+
+// ---- Sự kiện ----
+const drop = $('drop');
+drop.onclick = () => $('file').click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('file').click(); } };
+$('file').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+document.addEventListener('paste', e => addFiles([...e.clipboardData.files]));
+$('fmt').onchange = () => { $('bgWrap').hidden = $('fmt').value !== 'image/jpeg'; runAll(); };
+$('bg').onchange = runAll;
+$('clear').onclick = () => { items.forEach(i => URL.revokeObjectURL(i.thumb)); items.length = 0; render(); };
+render();
+</script>
+</body>
+</html>
