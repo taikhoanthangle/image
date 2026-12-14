@@ -5,48 +5,393 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Convert</title>
 <style>
-:root{--bg:#fbfbfd;--card:#fff;--fill:#f5f5f7;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--acc:#0071e3;--acc-h:#0077ed;--err:#d70015;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1d1d1f;--fill:#161617;--ink:#f5f5f7;--mute:#a1a1a6;--line:#38383a;--acc:#2997ff;--acc-h:#47a6ff;--err:#ff453a;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:980px;margin:0 auto;padding:48px 20px 80px}
-nav{display:flex;gap:4px;padding:4px;background:var(--fill);border-radius:999px;overflow-x:auto;margin:0 auto 48px;width:max-content;max-width:100%;scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-nav button{flex:none;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:7px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
-nav button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
-h2{font-size:clamp(30px,6vw,44px);line-height:1.1;font-weight:700;letter-spacing:-.025em;text-align:center;margin:0 0 10px}
-.sub{text-align:center;color:var(--mute);font-size:19px;margin:0 auto 32px;max-width:560px}
-.drop{display:block;text-align:center;background:var(--fill);border-radius:22px;padding:52px 20px;cursor:pointer;transition:background .2s,box-shadow .2s}
-.drop.over,.drop:hover,.drop:focus-visible{box-shadow:inset 0 0 0 2px var(--acc);outline:none}
-.drop b{display:block;font-size:21px;font-weight:600;letter-spacing:-.01em}
-.drop span{display:block;color:var(--mute);font-size:14px;margin-top:6px}
-.opts{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:center;margin:24px 0 0}
-.opts:empty{display:none}
-.opts label{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}
-select,input[type=color]{font:inherit;font-size:14px;color:var(--ink);background:var(--fill);border:0;border-radius:10px;padding:7px 10px}
-input[type=color]{padding:2px;width:36px;height:30px;cursor:pointer}
-.note{text-align:center;color:var(--mute);font-size:13px;margin:16px 0 0}
-.note.bad{color:var(--err)}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:32px;align-items:start}
-.col h3{margin:0;font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
-.hd{display:flex;justify-content:space-between;align-items:center;min-height:40px;margin-bottom:10px}
-.res li{background:color-mix(in srgb,var(--acc) 7%,var(--card));box-shadow:0 0 0 1.5px var(--acc)}
-li.empty{display:block;box-shadow:none;background:var(--fill);color:var(--mute);text-align:center;font-size:14px;padding:36px 12px}
-@media (max-width:760px){.cols{grid-template-columns:1fr}}
-button.pill{background:var(--acc);color:#fff;border:0;border-radius:999px;font:inherit;font-size:15px;padding:9px 22px;cursor:pointer;transition:background .2s}
-button.pill:hover:not(:disabled){background:var(--acc-h)}
-button.ghost{background:none;border:0;color:var(--acc);font:inherit;font-size:15px;padding:9px 14px;cursor:pointer;border-radius:999px}
-button.ghost:hover:not(:disabled){background:var(--fill)}
-button:disabled{opacity:.35;cursor:default}
-button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-li{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;background:var(--card);border-radius:16px;padding:10px 14px;box-shadow:0 0 0 1px var(--line)}
-li img,li .ph{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--fill)}
-.ph{display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--mute);letter-spacing:.04em}
-.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:500}
-.m{font-size:13px;color:var(--mute)}
-.m.er{color:var(--err)}
-@media (max-width:520px){li{grid-template-columns:48px 1fr}li img,li .ph{width:48px;height:48px}li button{grid-column:1/-1}}
+:root {
+  --c1: #45CDE9;
+  --c2: #7A8FD3;
+  --grad: linear-gradient(135deg, #45CDE9 0%, #7A8FD3 100%);
+  --grad-hover: linear-gradient(135deg, #2bbad8 0%, #657bc4 100%);
+  --grad-soft: linear-gradient(135deg, rgba(69, 205, 233, 0.14) 0%, rgba(122, 143, 211, 0.14) 100%);
+  --bg-mesh: 
+    radial-gradient(at 0% 0%, rgba(69, 205, 233, 0.24) 0px, transparent 52%),
+    radial-gradient(at 100% 0%, rgba(122, 143, 211, 0.24) 0px, transparent 52%),
+    radial-gradient(at 100% 100%, rgba(69, 205, 233, 0.16) 0px, transparent 52%),
+    radial-gradient(at 0% 100%, rgba(122, 143, 211, 0.18) 0px, transparent 52%);
+  --bg: #f5f9fc;
+  --card: rgba(255, 255, 255, 0.78);
+  --fill: rgba(255, 255, 255, 0.52);
+  --ink: #1d1d1f;
+  --mute: #636e7b;
+  --line: rgba(122, 143, 211, 0.24);
+  --acc: #5c9ee0;
+  --shadow: 0 10px 30px -10px rgba(92, 158, 224, 0.22);
+  --err: #e11d48;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-mesh: 
+      radial-gradient(at 0% 0%, rgba(69, 205, 233, 0.2) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(122, 143, 211, 0.22) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, rgba(69, 205, 233, 0.14) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, rgba(122, 143, 211, 0.16) 0px, transparent 50%);
+    --bg: #0b0f17;
+    --card: rgba(20, 26, 38, 0.72);
+    --fill: rgba(30, 39, 56, 0.5);
+    --ink: #f5f5f7;
+    --mute: #9ba6b8;
+    --line: rgba(122, 143, 211, 0.2);
+    --acc: #63b5e6;
+    --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.65);
+    --err: #fb7185;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image: var(--bg-mesh);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.47;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 48px 20px 80px;
+}
+
+/* Căn chỉnh icon SVG */
+svg.ic {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex-shrink: 0;
+}
+
+/* Thanh chuyển Tab */
+nav {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: var(--card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: 999px;
+  overflow-x: auto;
+  margin: 0 auto 48px;
+  width: max-content;
+  max-width: 100%;
+  scrollbar-width: none;
+}
+nav::-webkit-scrollbar { display: none; }
+
+nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .25s ease;
+}
+nav button:hover:not([aria-selected=true]) {
+  color: var(--ink);
+  background: var(--fill);
+}
+nav button[aria-selected=true] {
+  background: var(--grad);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(69, 205, 233, 0.35);
+}
+
+/* Tiêu đề SF Pro Display Gradient */
+h2 {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+  font-size: clamp(32px, 6vw, 48px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -.028em;
+  text-align: center;
+  margin: 0 0 12px;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.sub {
+  text-align: center;
+  color: var(--mute);
+  font-size: 18px;
+  margin: 0 auto 36px;
+  max-width: 560px;
+}
+
+/* Khu vực kéo thả file */
+.drop {
+  position: relative;
+  display: block;
+  text-align: center;
+  background: var(--card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 24px;
+  padding: 46px 20px;
+  cursor: pointer;
+  border: 2px dashed rgba(122, 143, 211, 0.45);
+  box-shadow: var(--shadow);
+  transition: transform .2s ease, box-shadow .25s ease, border-color .25s ease, background .25s ease;
+}
+.drop.over, .drop:hover, .drop:focus-visible {
+  border-style: solid;
+  border-color: transparent;
+  background: 
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    var(--grad) border-box;
+  box-shadow: 0 14px 36px -8px rgba(69, 205, 233, 0.3);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.drop-ic {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  background: var(--grad);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 20px -4px rgba(69, 205, 233, 0.45);
+  transition: transform .25s ease;
+}
+.drop:hover .drop-ic {
+  transform: scale(1.06);
+}
+.drop-ic svg.ic {
+  width: 26px;
+  height: 26px;
+}
+
+.drop b {
+  display: block;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -.015em;
+}
+.drop span {
+  display: block;
+  color: var(--mute);
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+/* Tùy chọn */
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  justify-content: center;
+  margin: 24px 0 0;
+}
+.opts:empty { display: none; }
+.opts label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mute);
+  font-size: 14px;
+  font-weight: 500;
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: 6px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+select, input[type=color] {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+input[type=color] {
+  padding: 2px;
+  width: 34px;
+  height: 28px;
+}
+
+/* Bố cục 2 cột */
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin-top: 36px;
+  align-items: start;
+}
+.col h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mute);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 40px;
+  margin-bottom: 12px;
+}
+
+.res li:not(.empty) {
+  background: 
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    var(--grad) border-box;
+  border: 1.5px solid transparent;
+  box-shadow: 0 6px 20px -6px rgba(69, 205, 233, 0.25);
+}
+
+li.empty {
+  display: block;
+  box-shadow: none;
+  border: 1px dashed var(--line);
+  background: var(--fill);
+  color: var(--mute);
+  text-align: center;
+  font-size: 14px;
+  padding: 40px 12px;
+}
+
+@media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+
+/* Nút bấm kèm icon */
+button.pill, button.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.pill {
+  background: var(--grad);
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(69, 205, 233, 0.35);
+  transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
+}
+button.pill:hover:not(:disabled) {
+  background: var(--grad-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(122, 143, 211, 0.45);
+}
+
+button.ghost {
+  background: var(--grad-soft);
+  border: 1px solid rgba(122, 143, 211, 0.28);
+  color: var(--acc);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 7px 14px;
+  cursor: pointer;
+  border-radius: 999px;
+  transition: all .2s ease;
+}
+button.ghost:hover:not(:disabled) {
+  background: var(--grad);
+  color: #fff;
+  border-color: transparent;
+}
+button:disabled {
+  opacity: .38;
+  cursor: default;
+  box-shadow: none;
+  transform: none;
+}
+button:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+/* Danh sách file */
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+li {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  background: var(--card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+li:not(.empty):hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+li img, li .ph {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--fill);
+}
+.ph {
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--grad);
+  letter-spacing: .04em;
+}
+.n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; }
+.m { font-size: 13px; color: var(--mute); margin-top: 2px; }
+.m.er { color: var(--err); }
+
+@media (max-width: 520px) {
+  li { grid-template-columns: 48px 1fr; }
+  li img, li .ph { width: 48px; height: 48px; }
+  li button { grid-column: 1/-1; }
+}
 </style>
 </head>
 <body>
@@ -63,6 +408,18 @@ const ext = n => (n.match(/\.([^.]+)$/) || [, ''])[1].toLowerCase();
 const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 const toBlob = (cv, type, q) => new Promise(r => cv.toBlob(r, type, q));
 const tick = () => new Promise(r => setTimeout(r));
+
+/* ---------- Bộ Icon SVG ---------- */
+const IC = {
+  img: '<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
+  gif: '<svg class="ic" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3V9z"/></svg>',
+  i2p: '<svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6M9 15l3-3 3 3"/></svg>',
+  p2i: '<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>',
+  up:  '<svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+  dl:  '<svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  zip: '<svg class="ic" viewBox="0 0 24 24"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>',
+  del: '<svg class="ic" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>'
+};
 
 function save(blob, name){
   const a = document.createElement('a');
@@ -93,7 +450,7 @@ async function makeZip(files){
 }
 
 /* ---------- Ảnh: nén thông minh & chuyển đổi ---------- */
-const TARGET_PSNR = 41; // ≥ ~40 dB: mắt thường không phân biệt được với ảnh gốc
+const TARGET_PSNR = 41;
 function psnr(a, b){
   let s = 0; const x = a.data, y = b.data;
   for (let i = 0; i < x.length; i += 4) for (let k = 0; k < 3; k++){ const d = x[i + k] - y[i + k]; s += d * d; }
@@ -177,7 +534,6 @@ async function gifRun(file, { o, say }){
   const load = src => new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(v.error); v.src = src; });
   try { await load(url); }
   catch {
-    // Một số môi trường chặn địa chỉ blob: cho thẻ video, thử lại bằng data URL
     const bad = new Error('Trình duyệt không giải mã được video này (thường do codec HEVC/H.265). Hãy dùng Chrome hoặc Edge, hoặc đổi video sang MP4 H.264.');
     if (file.size > 300 * 1048576) throw bad;
     const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); });
@@ -224,7 +580,7 @@ async function gifRun(file, { o, say }){
   return [{ name: base(file.name) + '.gif', blob, thumb: URL.createObjectURL(blob), meta: `${W}×${H} · ${N} khung · ${fmt(file.size)} → ${fmt(blob.size)}` }];
 }
 
-/* ---------- Ảnh → PDF (tự viết, nhúng JPEG trực tiếp) ---------- */
+/* ---------- Ảnh → PDF ---------- */
 async function imagesToPdf(files, { say }){
   const imgs = [];
   for (const [i, f] of files.entries()){
@@ -255,7 +611,7 @@ async function imagesToPdf(files, { say }){
   return [{ name: 'anh-gop.pdf', blob, meta: `${N} trang · ${fmt(blob.size)}` }];
 }
 
-/* ---------- PDF → Ảnh (dùng pdf.js, tải từ CDN lần đầu) ---------- */
+/* ---------- PDF → Ảnh ---------- */
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 async function loadPdfjs(){
   if (window.pdfjsLib) return window.pdfjsLib;
@@ -278,30 +634,16 @@ async function pdfToImages(file, { o, say }){
   return outs;
 }
 
-/* ---------- Word / PowerPoint ↔ PDF (qua server.js + LibreOffice) ---------- */
-async function office(file, { say }, target){
-  const to = ext(file.name) === 'pdf' ? target : 'pdf';
-  say('Đang chuyển đổi bằng LibreOffice…');
-  let r;
-  try { r = await fetch(`/api/convert?to=${to}&name=${encodeURIComponent(file.name)}`, { method: 'POST', body: file }); }
-  catch { throw new Error('Chưa kết nối server. Chạy "node server.js" rồi mở http://localhost:3000'); }
-  if (!r.ok) throw new Error(await r.text() || 'Chuyển đổi thất bại');
-  const blob = await r.blob();
-  return [{ name: base(file.name) + '.' + to, blob, meta: `${fmt(file.size)} → ${fmt(blob.size)}` }];
-}
-
 /* ---------- Định nghĩa các tab ---------- */
 const sel = (name, label, opts) => `<label>${label}<select name="${name}">${opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>`;
 const TOOLS = [
-  { id: 'img', tab: 'Nén & đổi ảnh', title: 'Nén & chuyển đổi ảnh.', sub: 'Giảm dung lượng, giữ nguyên độ nét. Đổi qua lại giữa JPG, PNG, WebP.', hint: 'JPG, PNG, WebP, GIF, BMP… · chọn nhiều ảnh cùng lúc · hoặc dán bằng Ctrl+V', re: /image\//, paste: 1, run: imgRun,
+  { id: 'img', icon: IC.img, tab: 'Nén & đổi ảnh', title: 'Nén & chuyển đổi ảnh.', sub: 'Giảm dung lượng, giữ nguyên độ nét. Đổi qua lại giữa JPG, PNG, WebP.', hint: 'JPG, PNG, WebP, GIF, BMP… · chọn nhiều ảnh cùng lúc · hoặc dán bằng Ctrl+V', re: /image\//, paste: 1, run: imgRun,
     opts: sel('fmt', 'Định dạng xuất', [['keep', 'Giữ nguyên (chỉ nén)'], ['image/jpeg', 'JPG'], ['image/png', 'PNG'], ['image/webp', 'WebP'], ['webp-lossless', 'WebP lossless']]) + '<label>Nền khi xuất JPG<input type="color" name="bg" value="#ffffff"></label>' },
-  { id: 'gif', tab: 'Video → GIF', title: 'Video thành GIF.', sub: 'Bảng màu tối ưu và chỉ lưu phần thay đổi giữa các khung để GIF nhỏ nhất mà vẫn nét.', hint: 'MP4, MOV, WebM · mỗi video tạo một GIF', re: /video\//, run: gifRun,
+  { id: 'gif', icon: IC.gif, tab: 'Video → GIF', title: 'Video thành GIF.', sub: 'Bảng màu tối ưu và chỉ lưu phần thay đổi giữa các khung để GIF nhỏ nhất mà vẫn nét.', hint: 'MP4, MOV, WebM · mỗi video tạo một GIF', re: /video\//, run: gifRun,
     opts: sel('w', 'Chiều rộng', [['480', '480 px'], ['640', '640 px'], ['320', '320 px'], ['orig', 'Gốc (tối đa 960)']]) + sel('fps', 'Tốc độ', [['12', '12 khung/giây'], ['15', '15 khung/giây'], ['10', '10 khung/giây'], ['8', '8 khung/giây']]) + sel('sec', 'Lấy tối đa', [['10', '10 giây đầu'], ['5', '5 giây đầu'], ['15', '15 giây đầu'], ['30', '30 giây đầu']]) },
-  { id: 'i2p', tab: 'Ảnh → PDF', title: 'Gộp ảnh thành PDF.', sub: 'Mỗi ảnh một trang, theo thứ tự bạn thêm vào.', hint: 'Chọn nhiều ảnh · chạy hoàn toàn trên máy bạn', re: /image\//, paste: 1, merge: 1, run: imagesToPdf },
-  { id: 'p2i', tab: 'PDF → Ảnh', title: 'PDF thành ảnh.', sub: 'Mỗi trang PDF thành một ảnh, tải riêng hoặc cả ZIP.', hint: 'Cần internet lần đầu để tải bộ đọc PDF', re: /pdf/i, run: pdfToImages,
-    opts: sel('fmt', 'Định dạng', [['image/png', 'PNG'], ['image/jpeg', 'JPG']]) + sel('scale', 'Độ nét', [['2', 'Cao (2×)'], ['1.5', 'Vừa (1.5×)'], ['3', 'Rất cao (3×)']]) },
-  { id: 'word', tab: 'Word ↔ PDF', title: 'Word và PDF.', sub: 'Thả file .docx để ra PDF, thả file .pdf để ra Word.', hint: 'DOC, DOCX, PDF', re: /\.(docx?|pdf)$/i, server: 1, run: (f, c) => office(f, c, 'docx') },
-  { id: 'ppt', tab: 'PowerPoint ↔ PDF', title: 'PowerPoint và PDF.', sub: 'Thả file .pptx để ra PDF, thả file .pdf để ra PowerPoint.', hint: 'PPT, PPTX, PDF', re: /\.(pptx?|pdf)$/i, server: 1, run: (f, c) => office(f, c, 'pptx') }
+  { id: 'i2p', icon: IC.i2p, tab: 'Ảnh → PDF', title: 'Gộp ảnh thành PDF.', sub: 'Mỗi ảnh một trang, theo thứ tự bạn thêm vào.', hint: 'Chọn nhiều ảnh · chạy hoàn toàn trên máy bạn', re: /image\//, paste: 1, merge: 1, run: imagesToPdf },
+  { id: 'p2i', icon: IC.p2i, tab: 'PDF → Ảnh', title: 'PDF thành ảnh.', sub: 'Mỗi trang PDF thành một ảnh, tải riêng hoặc cả ZIP.', hint: 'Cần internet lần đầu để tải bộ đọc PDF', re: /pdf/i, run: pdfToImages,
+    opts: sel('fmt', 'Định dạng', [['image/png', 'PNG'], ['image/jpeg', 'JPG']]) + sel('scale', 'Độ nét', [['2', 'Cao (2×)'], ['1.5', 'Vừa (1.5×)'], ['3', 'Rất cao (3×)']]) }
 ];
 
 /* ---------- Khung giao diện chung ---------- */
@@ -311,7 +653,13 @@ function mkRow(r){
   const b = document.createElement('div'), n = document.createElement('div'), m = document.createElement('div');
   n.className = 'n'; n.textContent = r.name; m.className = 'm' + (r.err ? ' er' : ''); m.textContent = r.meta || '';
   b.append(n, m); li.append(im, b);
-  if (r.blob){ const btn = document.createElement('button'); btn.className = 'ghost'; btn.textContent = 'Tải về'; btn.onclick = () => save(r.blob, r.name); li.append(btn); }
+  if (r.blob){
+    const btn = document.createElement('button');
+    btn.className = 'ghost';
+    btn.innerHTML = `${IC.dl}<span>Tải về</span>`;
+    btn.onclick = () => save(r.blob, r.name);
+    li.append(btn);
+  }
   return li;
 }
 function draw(t){
@@ -354,11 +702,11 @@ TOOLS.forEach(t => {
   t.items = []; t.outs = [];
   const sec = t.sec = document.createElement('section'); sec.hidden = true;
   sec.innerHTML = `<h2>${t.title}</h2><p class="sub">${t.sub}</p>
-    <label class="drop" tabindex="0"><input type="file" multiple hidden><b>Kéo thả hoặc bấm để chọn file</b><span>${t.hint}</span></label>
-    <div class="opts">${t.opts || ''}</div>${t.server ? '<p class="note srv">Đang kiểm tra server…</p>' : ''}
+    <label class="drop" tabindex="0"><input type="file" multiple hidden><div class="drop-ic">${IC.up}</div><b>Kéo thả hoặc bấm để chọn file</b><span>${t.hint}</span></label>
+    <div class="opts">${t.opts || ''}</div>
     <div class="cols">
-      <div class="col"><div class="hd"><h3>Đầu vào</h3><button class="ghost clear" disabled>Xóa hết</button></div><ul class="in"></ul></div>
-      <div class="col res"><div class="hd"><h3>Kết quả</h3><button class="pill zip" disabled>Tải tất cả (ZIP)</button></div><ul class="out"></ul></div></div>`;
+      <div class="col"><div class="hd"><h3>Đầu vào</h3><button class="ghost clear" disabled>${IC.del}<span>Xóa hết</span></button></div><ul class="in"></ul></div>
+      <div class="col res"><div class="hd"><h3>Kết quả</h3><button class="pill zip" disabled>${IC.zip}<span>Tải tất cả (ZIP)</span></button></div><ul class="out"></ul></div></div>`;
   $('#views').append(sec);
   const drop = $('.drop', sec), inp = $('input', sec);
   drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); inp.click(); } };
@@ -373,17 +721,18 @@ TOOLS.forEach(t => {
     for (const x of t.outs){ let n = x.name, k = 1; while (used.has(n)) n = base(x.name) + '-' + k++ + '.' + ext(x.name); used.add(n); files.push({ name: n, blob: x.blob }); }
     save(await makeZip(files), 'ket-qua.zip');
   };
-  const b = document.createElement('button'); b.textContent = t.tab; b.setAttribute('role', 'tab'); b.onclick = () => show(t); $('#tabs').append(b); t.btn = b;
+  const b = document.createElement('button');
+  b.innerHTML = `${t.icon}<span>${t.tab}</span>`;
+  b.setAttribute('role', 'tab');
+  b.onclick = () => show(t);
+  $('#tabs').append(b);
+  t.btn = b;
 });
 let active;
 function show(t){ active = t; TOOLS.forEach(x => { x.sec.hidden = x !== t; x.btn.setAttribute('aria-selected', x === t); }); }
 document.addEventListener('paste', e => { if (active && active.paste) addFiles(active, [...e.clipboardData.files]); });
 TOOLS.forEach(draw);
 show(TOOLS[0]);
-
-fetch('/api/ping').then(r => r.json()).then(j => {
-  document.querySelectorAll('.srv').forEach(p => { p.textContent = j.office ? 'Server đã sẵn sàng.' : 'Server chạy nhưng chưa tìm thấy LibreOffice. Hãy cài LibreOffice rồi chạy lại.'; p.classList.toggle('bad', !j.office); });
-}).catch(() => document.querySelectorAll('.srv').forEach(p => { p.textContent = 'Chưa chạy server. Mở terminal trong thư mục này, gõ: node server.js rồi truy cập http://localhost:3000'; p.classList.add('bad'); }));
 </script>
 </body>
 </html>
